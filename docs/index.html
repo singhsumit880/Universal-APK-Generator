@@ -3,452 +3,734 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Universal APK Generator</title>
+    <meta name="description" content="Universal APK Generator powered by GitHub Actions and GitHub Releases.">
+    <title>Universal APK Generator | Sumit Singh</title>
     <style>
-      :root {
-        color-scheme: light dark;
-        --bg: #f4f6f8;
-        --surface: #ffffff;
-        --surface-2: #eef2f6;
-        --text: #17202a;
-        --muted: #667384;
-        --line: #d7dde5;
-        --accent: #0969da;
-        --accent-strong: #0757b8;
-        --success: #1f883d;
-        --warning: #b54708;
-        --shadow: 0 18px 48px rgba(18, 31, 46, 0.08);
-      }
+      @import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
 
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #0d1117;
-          --surface: #161b22;
-          --surface-2: #21262d;
-          --text: #f0f3f6;
-          --muted: #9aa7b7;
-          --line: #30363d;
-          --accent: #58a6ff;
-          --accent-strong: #79b8ff;
-          --success: #56d364;
-          --warning: #ffa657;
-          --shadow: 0 18px 48px rgba(0, 0, 0, 0.25);
-        }
+      :root {
+        --bg-color: #fdfbf7;
+        --bg-color-alt: #f5f1ea;
+        --bg-color-elevated: #fff;
+        --bg-color-hover: #f5e5dd;
+        --text-primary: #1a1a2e;
+        --text-secondary: #3d3d52;
+        --text-muted: #6b6b80;
+        --border-color: #e8e2d6;
+        --line-soft: #f0ebe1;
+        --accent-color: #c1502e;
+        --accent-secondary: #8f3a20;
+        --accent-color-glow: #c1502e40;
+        --accent-color-faded: #f5e5dd;
+        --success-color: #2d7a4f;
+        --font-main: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-display: "Fraunces", Georgia, serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        --nav-bg: #fdfbf7d9;
       }
 
       * {
         box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        scroll-behavior: smooth;
       }
 
       body {
-        margin: 0;
-        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        background: var(--bg);
-        color: var(--text);
-        line-height: 1.5;
+        min-height: 100vh;
+        overflow-x: hidden;
+        background: var(--bg-color);
+        color: var(--text-primary);
+        font-family: var(--font-main);
+        font-size: 16px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        opacity: 0.04;
+        mix-blend-mode: multiply;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.5'/%3E%3C/svg%3E");
       }
 
       a {
         color: inherit;
+        text-decoration: none;
       }
 
-      main {
-        width: min(1120px, calc(100% - 32px));
-        margin: 0 auto;
-        padding: 32px 0 56px;
-      }
-
-      header {
-        display: grid;
-        grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
-        gap: 28px;
-        align-items: stretch;
-        min-height: 420px;
-      }
-
-      .intro {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        padding: 36px 0;
-      }
-
-      .eyebrow {
-        margin: 0 0 14px;
-        color: var(--success);
-        font-size: 13px;
-        font-weight: 750;
-        letter-spacing: 0;
-        text-transform: uppercase;
-      }
-
-      h1 {
-        margin: 0 0 16px;
-        max-width: 720px;
-        font-size: clamp(34px, 7vw, 64px);
-        line-height: 1.02;
-        letter-spacing: 0;
-      }
-
-      h2 {
-        margin: 0;
-        font-size: 22px;
-        letter-spacing: 0;
-      }
-
+      h1,
+      h2,
       h3 {
-        margin: 0 0 8px;
-        font-size: 15px;
-        letter-spacing: 0;
+        color: var(--text-primary);
+        font-family: var(--font-display);
+        font-weight: 400;
+        letter-spacing: -0.02em;
       }
 
       p {
-        margin: 0;
-        color: var(--muted);
-      }
-
-      .lead {
-        max-width: 680px;
-        font-size: 18px;
-      }
-
-      .actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-        margin-top: 28px;
-      }
-
-      .button {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 44px;
-        padding: 0 16px;
-        border: 1px solid transparent;
-        border-radius: 6px;
-        background: var(--accent);
-        color: #ffffff;
-        text-decoration: none;
-        font-weight: 700;
-      }
-
-      .button:hover {
-        background: var(--accent-strong);
-      }
-
-      .button.secondary {
-        border-color: var(--line);
-        background: var(--surface);
-        color: var(--text);
-      }
-
-      .button.secondary:hover {
-        background: var(--surface-2);
-      }
-
-      .run-panel {
-        align-self: center;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: var(--surface);
-        box-shadow: var(--shadow);
-        overflow: hidden;
-      }
-
-      .run-panel-header {
-        padding: 20px;
-        border-bottom: 1px solid var(--line);
-      }
-
-      .status-list {
-        display: grid;
-        gap: 0;
-      }
-
-      .status-row {
-        display: grid;
-        grid-template-columns: 28px 1fr;
-        gap: 12px;
-        padding: 16px 20px;
-        border-bottom: 1px solid var(--line);
-      }
-
-      .status-row:last-child {
-        border-bottom: 0;
-      }
-
-      .dot {
-        display: inline-grid;
-        place-items: center;
-        width: 24px;
-        height: 24px;
-        border-radius: 999px;
-        background: color-mix(in srgb, var(--success), transparent 84%);
-        color: var(--success);
-        font-size: 14px;
-        font-weight: 800;
-      }
-
-      .status-row p {
-        margin-top: 2px;
-        font-size: 14px;
-      }
-
-      section {
-        padding: 34px 0;
-        border-top: 1px solid var(--line);
-      }
-
-      .section-head {
-        display: flex;
-        align-items: end;
-        justify-content: space-between;
-        gap: 20px;
-        margin-bottom: 18px;
-      }
-
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 14px;
-      }
-
-      .card {
-        min-height: 150px;
-        padding: 18px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: var(--surface);
-      }
-
-      .step-number {
-        display: inline-grid;
-        place-items: center;
-        width: 30px;
-        height: 30px;
-        margin-bottom: 18px;
-        border-radius: 999px;
-        background: var(--surface-2);
-        color: var(--accent);
-        font-weight: 800;
+        color: var(--text-secondary);
       }
 
       code {
-        padding: 2px 6px;
-        border-radius: 5px;
-        background: var(--surface-2);
-        color: var(--text);
-        font-size: 0.95em;
+        border: 1px solid var(--border-color);
+        border-radius: 999px;
+        background: var(--bg-color-alt);
+        color: var(--accent-secondary);
+        font-family: var(--font-mono);
+        font-size: 0.88em;
+        padding: 0.18rem 0.55rem;
       }
 
-      .inputs {
-        display: grid;
-        gap: 10px;
-        margin-top: 16px;
+      .page {
+        position: relative;
+        z-index: 1;
+        min-height: 100vh;
       }
 
-      .input-row {
-        display: grid;
-        grid-template-columns: 190px 1fr;
-        gap: 12px;
+      .container {
+        width: min(100%, 1240px);
+        margin: 0 auto;
+        padding: 0 40px;
+      }
+
+      .navbar {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 20;
+        border-bottom: 1px solid var(--border-color);
+        background: var(--nav-bg);
+        backdrop-filter: blur(16px);
+      }
+
+      .nav-container {
+        display: flex;
         align-items: center;
-        padding: 12px 14px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: var(--surface);
+        justify-content: space-between;
+        min-height: 76px;
       }
 
-      .input-row span {
-        color: var(--muted);
+      .logo {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        font-family: var(--font-display);
+        font-size: 20px;
+        font-weight: 500;
+      }
+
+      .available {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 999px;
+        background: #2d7a4f1a;
+        color: var(--success-color);
+        font-family: var(--font-main);
+        font-size: 11px;
+        font-weight: 500;
+        padding: 4px 10px;
+      }
+
+      .available::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--success-color);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        color: var(--text-secondary);
         font-size: 14px;
       }
 
-      .callout {
+      .nav-links a:hover {
+        color: var(--accent-color);
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-height: 52px;
+        border: 1.5px solid transparent;
+        border-radius: 999px;
+        padding: 16px 28px;
+        font-family: var(--font-main);
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1;
+        transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+      }
+
+      .btn-primary {
+        background: var(--text-primary);
+        color: var(--bg-color);
+      }
+
+      .btn-primary:hover {
+        background: var(--accent-color);
+        color: var(--bg-color);
+        box-shadow: 0 12px 32px var(--accent-color-glow);
+      }
+
+      .btn-secondary {
+        border-color: var(--text-primary);
+        background: transparent;
+        color: var(--text-primary);
+      }
+
+      .btn-secondary:hover {
+        background: var(--text-primary);
+        color: var(--bg-color);
+      }
+
+      .hero-section {
+        display: flex;
+        align-items: center;
+        min-height: 100vh;
+        padding-top: 76px;
+      }
+
+      .hero-container {
         display: grid;
-        grid-template-columns: 32px 1fr;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 72px;
+        align-items: center;
+        padding-top: 56px;
+        padding-bottom: 56px;
+      }
+
+      .section-eyebrow {
+        display: flex;
+        align-items: center;
         gap: 12px;
-        padding: 16px;
-        border: 1px solid color-mix(in srgb, var(--warning), var(--line) 58%);
-        border-radius: 8px;
-        background: color-mix(in srgb, var(--warning), transparent 92%);
+        margin-bottom: 24px;
+        color: var(--accent-color);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 2px;
+        text-transform: uppercase;
       }
 
-      .callout strong {
+      .section-eyebrow::before {
+        content: "";
+        width: 40px;
+        height: 1px;
+        background: var(--accent-color);
+      }
+
+      .hero-title {
+        max-width: 800px;
+        margin-bottom: 22px;
+        font-size: clamp(44px, 6vw, 78px);
+        line-height: 1.04;
+      }
+
+      .italic {
+        color: var(--accent-color);
+        font-style: italic;
+        font-weight: 300;
+      }
+
+      .hero-intro {
+        max-width: 680px;
+        margin-bottom: 12px;
+        color: var(--text-primary);
+        font-size: 18px;
+        font-weight: 600;
+      }
+
+      .hero-description {
+        max-width: 680px;
+        color: var(--text-secondary);
+        font-size: 18px;
+      }
+
+      .hero-insight {
+        max-width: 680px;
+        margin-top: 24px;
+        border-left: 2px solid var(--accent-color);
+        padding: 14px 0 14px 20px;
+      }
+
+      .hero-insight span {
         display: block;
-        margin-bottom: 2px;
+        margin-bottom: 8px;
+        color: var(--accent-color);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.6px;
+        text-transform: uppercase;
       }
 
-      .callout-icon {
+      .hero-insight p {
+        color: var(--text-primary);
+        font-family: var(--font-display);
+        font-size: clamp(20px, 2vw, 26px);
+        font-style: italic;
+        font-weight: 300;
+        line-height: 1.28;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-top: 32px;
+      }
+
+      .flow-panel {
+        position: relative;
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        background: var(--bg-color-elevated);
+        box-shadow: 0 20px 60px #1a1a2e0f;
+      }
+
+      .flow-panel::before {
+        content: "";
+        position: absolute;
+        inset: 22px -22px -22px 22px;
+        z-index: -1;
+        border: 1.5px solid var(--accent-color);
+        border-radius: 16px;
+      }
+
+      .flow-header {
+        border-bottom: 1px solid var(--border-color);
+        padding: 28px 32px;
+      }
+
+      .flow-header h2 {
+        margin-bottom: 8px;
+        font-size: 30px;
+      }
+
+      .flow-step {
+        display: grid;
+        grid-template-columns: 46px 1fr;
+        gap: 16px;
+        border-bottom: 1px solid var(--line-soft);
+        padding: 22px 32px;
+      }
+
+      .flow-step:last-child {
+        border-bottom: 0;
+      }
+
+      .step-icon {
         display: inline-grid;
         place-items: center;
-        width: 28px;
-        height: 28px;
-        border-radius: 999px;
-        background: color-mix(in srgb, var(--warning), transparent 82%);
-        color: var(--warning);
-        font-weight: 900;
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: var(--accent-color-faded);
+        color: var(--accent-color);
+        font-family: var(--font-mono);
+        font-size: 13px;
+        font-weight: 700;
       }
 
-      footer {
-        padding-top: 24px;
-        color: var(--muted);
+      .flow-step h3 {
+        margin-bottom: 4px;
+        font-size: 22px;
+        font-weight: 500;
+      }
+
+      .flow-step p {
         font-size: 14px;
       }
 
-      @media (max-width: 860px) {
-        header,
-        .grid {
+      .section {
+        padding: 88px 0;
+        border-top: 1px solid var(--border-color);
+      }
+
+      .section-header {
+        margin-bottom: 40px;
+      }
+
+      .section-title {
+        max-width: 860px;
+        font-size: clamp(36px, 4.5vw, 56px);
+        line-height: 1.08;
+      }
+
+      .input-board {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+      }
+
+      .input-card,
+      .step-card,
+      .secret-card,
+      .notice {
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        background: var(--bg-color-elevated);
+        box-shadow: 0 12px 40px #1a1a2e0d;
+      }
+
+      .input-card {
+        min-height: 132px;
+        padding: 24px;
+      }
+
+      .label {
+        display: block;
+        margin-bottom: 16px;
+        color: var(--text-muted);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+      }
+
+      .value {
+        color: var(--text-primary);
+        font-family: var(--font-display);
+        font-size: 26px;
+        font-weight: 500;
+        line-height: 1.18;
+        overflow-wrap: anywhere;
+      }
+
+      .steps-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+      }
+
+      .step-card {
+        min-height: 270px;
+        padding: 32px;
+        transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .step-card:hover {
+        border-color: var(--accent-color);
+        transform: translateY(-4px);
+        box-shadow: 0 20px 60px #c1502e1a;
+      }
+
+      .step-card .step-icon {
+        margin-bottom: 28px;
+      }
+
+      .step-card h3 {
+        margin-bottom: 12px;
+        font-size: 28px;
+        font-weight: 500;
+      }
+
+      .notice {
+        display: grid;
+        grid-template-columns: 56px 1fr;
+        gap: 20px;
+        border-left: 3px solid var(--accent-color);
+        padding: 30px 32px;
+        background: var(--accent-color-faded);
+      }
+
+      .notice-mark {
+        display: inline-grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: var(--bg-color-elevated);
+        color: var(--accent-color);
+        font-family: var(--font-mono);
+        font-weight: 700;
+      }
+
+      .notice h2 {
+        margin-bottom: 8px;
+        font-size: 30px;
+      }
+
+      .secrets-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+
+      .secret-card {
+        padding: 24px;
+      }
+
+      .secret-card h3 {
+        margin-bottom: 10px;
+        font-size: 22px;
+      }
+
+      .footer {
+        border-top: 1px solid var(--border-color);
+        padding: 36px 0;
+        color: var(--text-muted);
+      }
+
+      .footer-content {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
+
+      .footer-logo {
+        color: var(--text-primary);
+        font-family: var(--font-display);
+        font-size: 20px;
+        font-weight: 500;
+      }
+
+      .mono {
+        font-family: var(--font-mono);
+      }
+
+      @media (max-width: 980px) {
+        .hero-container,
+        .input-board,
+        .steps-grid,
+        .secrets-grid {
           grid-template-columns: 1fr;
         }
 
-        header {
+        .flow-panel::before {
+          inset: 14px -14px -14px 14px;
+        }
+      }
+
+      @media (max-width: 760px) {
+        .container {
+          padding: 0 24px;
+        }
+
+        .nav-links {
+          display: none;
+        }
+
+        .hero-section {
           min-height: auto;
         }
 
-        .intro {
-          padding-bottom: 8px;
+        .hero-container {
+          gap: 48px;
+          padding-top: 48px;
+          padding-bottom: 64px;
         }
 
-        .input-row {
+        .hero-title {
+          font-size: clamp(42px, 13vw, 58px);
+        }
+
+        .btn {
+          width: 100%;
+        }
+
+        .flow-header,
+        .flow-step,
+        .step-card,
+        .notice,
+        .input-card,
+        .secret-card {
+          padding: 24px;
+        }
+
+        .notice {
           grid-template-columns: 1fr;
+        }
+
+        .footer-content {
+          flex-direction: column;
+          align-items: flex-start;
         }
       }
     </style>
   </head>
   <body>
-    <main>
-      <header>
-        <div class="intro">
-          <p class="eyebrow">GitHub-only converter</p>
-          <h1>Universal APK Generator</h1>
-          <p class="lead">Upload a signed <code>.aab</code> to a GitHub Release, run the workflow, and download the generated <code>universal.apk</code> after validation passes.</p>
-          <div class="actions">
-            <a class="button" href="https://github.com/singhsumit880/Universal-APK-Generator/releases/new">Create release</a>
-            <a class="button secondary" href="https://github.com/singhsumit880/Universal-APK-Generator/actions/workflows/build-universal-apk.yml">Run workflow</a>
+    <div class="page">
+      <nav class="navbar">
+        <div class="container nav-container">
+          <a class="logo" href="https://singhsumit880.github.io/">
+            <span>Sumit Singh</span>
+            <span class="available">GitHub Tool</span>
+          </a>
+          <div class="nav-links">
+            <a href="#inputs">Inputs</a>
+            <a href="#steps">Steps</a>
+            <a href="#signing">Signing</a>
           </div>
         </div>
+      </nav>
 
-        <aside class="run-panel" aria-label="Conversion flow">
-          <div class="run-panel-header">
-            <h2>AAB to APK Flow</h2>
-            <p>No paid backend, storage, or database required.</p>
-          </div>
-          <div class="status-list">
-            <div class="status-row">
-              <span class="dot">1</span>
-              <div>
-                <h3>Upload release asset</h3>
-                <p>Add your signed <code>.aab</code> to a GitHub Release.</p>
+      <main>
+        <section class="hero-section">
+          <div class="container hero-container">
+            <div>
+              <p class="section-eyebrow">AAB to Universal APK</p>
+              <h1 class="hero-title">Generate universal APKs with <span class="italic">GitHub Actions</span>.</h1>
+              <p class="hero-intro">A small GitHub-only utility for turning a signed Android App Bundle into a validated universal APK.</p>
+              <p class="hero-description">Upload the AAB as a release asset, run the workflow, and download the generated APK from the same release. No paid backend, storage, or database.</p>
+              <div class="hero-insight">
+                <span>QA instinct</span>
+                <p>Make the conversion repeatable, visible, and hard to misuse.</p>
+              </div>
+              <div class="hero-actions">
+                <a class="btn btn-primary" href="https://github.com/singhsumit880/Universal-APK-Generator/releases/new">Create Release</a>
+                <a class="btn btn-secondary" href="https://github.com/singhsumit880/Universal-APK-Generator/actions/workflows/build-universal-apk.yml">Run Workflow</a>
               </div>
             </div>
-            <div class="status-row">
-              <span class="dot">2</span>
-              <div>
-                <h3>Run GitHub Action</h3>
-                <p>Use the release tag and exact AAB filename.</p>
+
+            <aside class="flow-panel" aria-label="Conversion flow">
+              <div class="flow-header">
+                <h2>Conversion Flow</h2>
+                <p>Use the GitHub Release as the upload area, then let Actions handle the build.</p>
+              </div>
+              <div class="flow-step">
+                <span class="step-icon">01</span>
+                <div>
+                  <h3>Upload AAB</h3>
+                  <p>Add your signed <code>.aab</code> under release assets.</p>
+                </div>
+              </div>
+              <div class="flow-step">
+                <span class="step-icon">02</span>
+                <div>
+                  <h3>Run Action</h3>
+                  <p>Pass the release tag and exact asset filename.</p>
+                </div>
+              </div>
+              <div class="flow-step">
+                <span class="step-icon">03</span>
+                <div>
+                  <h3>Download APK</h3>
+                  <p>Use <code>universal.apk</code> after the workflow passes.</p>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="inputs" class="section">
+          <div class="container">
+            <div class="section-header">
+              <p class="section-eyebrow">Current test run</p>
+              <h2 class="section-title">Fill the workflow with these values.</h2>
+            </div>
+            <div class="input-board">
+              <div class="input-card">
+                <span class="label">Release tag</span>
+                <div class="value">test01</div>
+              </div>
+              <div class="input-card">
+                <span class="label">AAB asset</span>
+                <div class="value">app-vyapar-release.aab</div>
+              </div>
+              <div class="input-card">
+                <span class="label">Signing mode</span>
+                <div class="value">debug</div>
+              </div>
+              <div class="input-card">
+                <span class="label">Upload back</span>
+                <div class="value">checked</div>
               </div>
             </div>
-            <div class="status-row">
-              <span class="dot">3</span>
+          </div>
+        </section>
+
+        <section id="steps" class="section">
+          <div class="container">
+            <div class="section-header">
+              <p class="section-eyebrow">How it works</p>
+              <h2 class="section-title">The workflow form accepts text. The release holds the file.</h2>
+            </div>
+            <div class="steps-grid">
+              <article class="step-card">
+                <span class="step-icon">01</span>
+                <h3>Create a release</h3>
+                <p>Use a tag such as <code>test01</code> and upload your signed Android App Bundle in the Assets area.</p>
+              </article>
+              <article class="step-card">
+                <span class="step-icon">02</span>
+                <h3>Start workflow</h3>
+                <p>Open <code>Build Universal APK</code>, choose branch <code>main</code>, and enter the tag plus AAB filename.</p>
+              </article>
+              <article class="step-card">
+                <span class="step-icon">03</span>
+                <h3>Collect output</h3>
+                <p>After success, download <code>universal.apk</code> from the Release or from the workflow artifact.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="container">
+            <div class="notice">
+              <span class="notice-mark">!</span>
               <div>
-                <h3>Download output</h3>
-                <p>Get <code>universal.apk</code>, not the source zip.</p>
+                <h2>Download the APK, not the source.</h2>
+                <p>GitHub always shows <code>Source code (zip)</code> and <code>Source code (tar.gz)</code> on releases. Those are repository downloads. Your output file is <code>universal.apk</code>.</p>
               </div>
             </div>
           </div>
-        </aside>
-      </header>
+        </section>
 
-      <section>
-        <div class="section-head">
-          <div>
-            <h2>Run Checklist</h2>
-            <p>Use these exact values for your current test release.</p>
+        <section id="signing" class="section">
+          <div class="container">
+            <div class="section-header">
+              <p class="section-eyebrow">Production signing</p>
+              <h2 class="section-title">Debug mode is for testing. Release mode needs secrets.</h2>
+            </div>
+            <div class="secrets-grid">
+              <article class="secret-card">
+                <span class="label">Keystore file</span>
+                <h3>Base64 keystore</h3>
+                <p><code>APK_KEYSTORE_BASE64</code></p>
+              </article>
+              <article class="secret-card">
+                <span class="label">Key identity</span>
+                <h3>Signing alias</h3>
+                <p><code>APK_KEY_ALIAS</code></p>
+              </article>
+              <article class="secret-card">
+                <span class="label">Passwords</span>
+                <h3>GitHub Secrets</h3>
+                <p><code>APK_KEYSTORE_PASSWORD</code> <code>APK_KEY_PASSWORD</code></p>
+              </article>
+            </div>
           </div>
-        </div>
-        <div class="inputs">
-          <div class="input-row">
-            <span>Release tag</span>
-            <code>test01</code>
-          </div>
-          <div class="input-row">
-            <span>AAB asset name</span>
-            <code>app-vyapar-release.aab</code>
-          </div>
-          <div class="input-row">
-            <span>Signing mode</span>
-            <code>debug</code>
-          </div>
-          <div class="input-row">
-            <span>Upload to release</span>
-            <code>checked</code>
-          </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
-      <section>
-        <div class="section-head">
-          <div>
-            <h2>Steps</h2>
-            <p>The workflow form cannot upload files directly, so the release asset is the input file.</p>
-          </div>
+      <footer class="footer">
+        <div class="container footer-content">
+          <a class="footer-logo" href="https://singhsumit880.github.io/">Sumit Singh</a>
+          <p class="mono">Universal APK Generator · GitHub Actions</p>
+          <span>Bangalore, India</span>
         </div>
-        <div class="grid">
-          <article class="card">
-            <span class="step-number">1</span>
-            <h3>Create a release</h3>
-            <p>Use a tag such as <code>test01</code> and upload your signed <code>.aab</code> under Assets.</p>
-          </article>
-          <article class="card">
-            <span class="step-number">2</span>
-            <h3>Start the workflow</h3>
-            <p>Open Actions, choose <code>Build Universal APK</code>, and enter the release tag plus filename.</p>
-          </article>
-          <article class="card">
-            <span class="step-number">3</span>
-            <h3>Download the APK</h3>
-            <p>After success, download <code>universal.apk</code> from the Release or the workflow artifact.</p>
-          </article>
-        </div>
-      </section>
-
-      <section>
-        <div class="callout">
-          <span class="callout-icon">!</span>
-          <div>
-            <strong>Ignore GitHub source downloads</strong>
-            <p>Do not download <code>Source code (zip)</code> or <code>Source code (tar.gz)</code>. Those files are the repository source, not your generated APK.</p>
-          </div>
-        </div>
-      </section>
-
-      <section>
-        <div class="section-head">
-          <div>
-            <h2>Production Signing</h2>
-            <p>Debug mode is for testing. For a production-signed APK, configure these GitHub repository secrets and select <code>release</code>.</p>
-          </div>
-        </div>
-        <div class="grid">
-          <article class="card">
-            <h3>Keystore file</h3>
-            <p><code>APK_KEYSTORE_BASE64</code></p>
-          </article>
-          <article class="card">
-            <h3>Key identity</h3>
-            <p><code>APK_KEY_ALIAS</code></p>
-          </article>
-          <article class="card">
-            <h3>Passwords</h3>
-            <p><code>APK_KEYSTORE_PASSWORD</code> and <code>APK_KEY_PASSWORD</code></p>
-          </article>
-        </div>
-      </section>
-
-      <footer>
-        Universal APK Generator uses GitHub Actions, GitHub Releases, and GitHub Pages only.
       </footer>
-    </main>
+    </div>
   </body>
 </html>
