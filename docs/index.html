@@ -800,20 +800,28 @@
 
                   <div class="field full">
                     <label for="aabFile">Signed AAB file</label>
-                    <input id="aabFile" name="aabFile" type="file" accept=".aab" required>
-                    <p class="help-text">The selected file is uploaded as a GitHub Release asset, then the workflow is dispatched with that filename.</p>
+                    <input id="aabFile" name="aabFile" type="file" accept=".aab">
+                    <p class="help-text">Browser uploads to GitHub release assets may be blocked for large AABs. If that happens, upload the AAB on the release page and use Run Existing Asset below.</p>
+                  </div>
+
+                  <div class="field full">
+                    <label for="assetName">Existing AAB asset filename</label>
+                    <input id="assetName" name="assetName" type="text" value="app-release.aab" required>
+                    <p class="help-text">Use this when the release already contains the AAB. The filename must match exactly.</p>
                   </div>
                 </div>
 
                 <div class="tool-actions">
                   <button class="btn btn-primary" id="startButton" type="submit">Upload & Run Workflow</button>
+                  <button class="btn btn-secondary" id="runExistingButton" type="button">Run Existing Asset</button>
+                  <a class="small-link" id="openReleaseUpload" href="https://github.com/singhsumit880/Universal-APK-Generator/releases/tag/test01" target="_blank" rel="noopener noreferrer">Open release upload</a>
                   <a class="small-link" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Create token</a>
                   <a class="small-link" href="https://github.com/singhsumit880/Universal-APK-Generator/actions/workflows/build-universal-apk.yml" target="_blank" rel="noopener noreferrer">Open Actions</a>
                 </div>
               </form>
 
               <div class="progress-log" id="progressLog" aria-live="polite">
-                <div class="log-row">Ready. Choose an AAB and start the workflow.</div>
+                <div class="log-row">Ready. Choose an AAB, or use an existing release asset.</div>
               </div>
 
               <div class="result-box" id="resultBox">
@@ -943,6 +951,8 @@
       const runLink = document.getElementById("runLink");
       const releaseLink = document.getElementById("releaseLink");
       const startButton = document.getElementById("startButton");
+      const runExistingButton = document.getElementById("runExistingButton");
+      const openReleaseUpload = document.getElementById("openReleaseUpload");
 
       function addLog(message) {
         const row = document.createElement("div");
@@ -1019,16 +1029,21 @@
         const uploadUrl = release.upload_url.replace("{?name,label}", `?name=${encodeURIComponent(file.name)}`);
         addLog(`Uploading ${file.name} (${Math.round(file.size / 1024 / 1024)} MB).`);
 
-        const response = await fetch(uploadUrl, {
-          method: "POST",
-          headers: {
-            Accept: "application/vnd.github+json",
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/octet-stream",
-            "X-GitHub-Api-Version": "2022-11-28"
-          },
-          body: file
-        });
+        let response;
+        try {
+          response = await fetch(uploadUrl, {
+            method: "POST",
+            headers: {
+              Accept: "application/vnd.github+json",
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/octet-stream",
+              "X-GitHub-Api-Version": "2022-11-28"
+            },
+            body: file
+          });
+        } catch (error) {
+          throw new Error("Browser upload to GitHub release assets was blocked. Open the release upload link, add the AAB manually, then click Run Existing Asset.");
+        }
 
         if (!response.ok) {
           let detail = "";
@@ -1073,37 +1088,57 @@
         return null;
       }
 
-      form.addEventListener("submit", async (event) => {
-        event.preventDefault();
+      async function runFlow({ uploadFile }) {
         resultBox.classList.remove("is-visible");
-        resetLog("Starting from UI.");
+        resetLog(uploadFile ? "Starting upload and workflow from UI." : "Starting workflow for existing release asset.");
 
         const token = document.getElementById("token").value.trim();
         const tag = document.getElementById("releaseTag").value.trim();
         const signingMode = document.getElementById("signingMode").value;
         const file = document.getElementById("aabFile").files[0];
+        const typedAssetName = document.getElementById("assetName").value.trim();
 
-        if (!token || !tag || !file) {
-          addLog("Token, release tag, and AAB file are required.");
+        if (!token || !tag) {
+          addLog("Token and release tag are required.");
           return;
         }
 
-        if (!file.name.toLowerCase().endsWith(".aab")) {
+        if (uploadFile && !file) {
+          addLog("Choose an AAB file for Upload & Run Workflow.");
+          return;
+        }
+
+        if (uploadFile && !file.name.toLowerCase().endsWith(".aab")) {
           addLog("Please choose a file ending in .aab.");
           return;
         }
 
+        if (!uploadFile && (!typedAssetName || !typedAssetName.toLowerCase().endsWith(".aab"))) {
+          addLog("Enter the exact existing .aab asset filename.");
+          return;
+        }
+
+        const assetName = uploadFile ? file.name : typedAssetName;
+        const releaseUrl = `${releasePageBase}/${encodeURIComponent(tag)}`;
+        openReleaseUpload.href = releaseUrl;
+
         startButton.disabled = true;
+        runExistingButton.disabled = true;
         startButton.textContent = "Working...";
+        runExistingButton.textContent = "Working...";
 
         try {
           const release = await getOrCreateRelease(tag, token);
-          await deleteExistingAsset(release, file.name, token);
-          await uploadAsset(release, file, token);
-          await dispatchWorkflow(tag, file.name, signingMode, token);
+          if (uploadFile) {
+            await deleteExistingAsset(release, file.name, token);
+            await uploadAsset(release, file, token);
+          } else {
+            addLog(`Using existing release asset ${assetName}.`);
+          }
+
+          await dispatchWorkflow(tag, assetName, signingMode, token);
           const run = await findLatestRun(token);
 
-          const releaseUrl = `${releasePageBase}/${encodeURIComponent(tag)}`;
           releaseLink.href = releaseUrl;
 
           if (run) {
@@ -1122,8 +1157,31 @@
           addLog(error.message);
         } finally {
           startButton.disabled = false;
+          runExistingButton.disabled = false;
           startButton.textContent = "Upload & Run Workflow";
+          runExistingButton.textContent = "Run Existing Asset";
         }
+      }
+
+      document.getElementById("releaseTag").addEventListener("input", (event) => {
+        const tag = event.target.value.trim() || "test01";
+        openReleaseUpload.href = `${releasePageBase}/${encodeURIComponent(tag)}`;
+      });
+
+      document.getElementById("aabFile").addEventListener("change", (event) => {
+        const file = event.target.files[0];
+        if (file) {
+          document.getElementById("assetName").value = file.name;
+        }
+      });
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        await runFlow({ uploadFile: true });
+      });
+
+      runExistingButton.addEventListener("click", async () => {
+        await runFlow({ uploadFile: false });
       });
     </script>
   </body>
