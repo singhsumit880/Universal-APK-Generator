@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AAB to Universal APK</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f7f8fa;
+        --text: #171b22;
+        --muted: #5f6875;
+        --line: #d9dee7;
+        --panel: #ffffff;
+        --accent: #0969da;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1117;
+          --text: #f0f3f6;
+          --muted: #9aa4b2;
+          --line: #30363d;
+          --panel: #161b22;
+          --accent: #58a6ff;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+      }
+
+      main {
+        width: min(920px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 56px 0;
+      }
+
+      h1 {
+        margin: 0 0 12px;
+        font-size: clamp(32px, 7vw, 56px);
+        line-height: 1.05;
+        letter-spacing: 0;
+      }
+
+      h2 {
+        margin: 0 0 12px;
+        font-size: 22px;
+        letter-spacing: 0;
+      }
+
+      p {
+        margin: 0 0 16px;
+        color: var(--muted);
+      }
+
+      section {
+        padding: 28px 0;
+        border-top: 1px solid var(--line);
+      }
+
+      ol,
+      ul {
+        padding-left: 24px;
+      }
+
+      li {
+        margin: 8px 0;
+      }
+
+      code {
+        padding: 2px 5px;
+        border-radius: 5px;
+        background: color-mix(in srgb, var(--panel), var(--line) 45%);
+      }
+
+      .panel {
+        margin-top: 22px;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        padding: 0 14px;
+        border-radius: 6px;
+        background: var(--accent);
+        color: white;
+        text-decoration: none;
+        font-weight: 650;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>AAB to Universal APK</h1>
+        <p>Generate a universal APK from a signed Android App Bundle using GitHub Actions, GitHub Releases, and no paid external services.</p>
+      </header>
+
+      <section>
+        <h2>How to run a conversion</h2>
+        <ol>
+          <li>Create a GitHub Release tag such as <code>job-001</code>.</li>
+          <li>Upload your <code>.aab</code> as a release asset.</li>
+          <li>Open Actions and run <code>Build Universal APK</code>.</li>
+          <li>Enter the release tag and exact AAB filename.</li>
+          <li>Download <code>universal.apk</code> from the workflow artifact or release asset.</li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>Signing</h2>
+        <p>Debug signing works for testing. Production signing requires adding the keystore secrets documented in the repository README.</p>
+        <div class="panel">
+          <p><strong>Required production secrets:</strong></p>
+          <ul>
+            <li><code>APK_KEYSTORE_BASE64</code></li>
+            <li><code>APK_KEY_ALIAS</code></li>
+            <li><code>APK_KEYSTORE_PASSWORD</code></li>
+            <li><code>APK_KEY_PASSWORD</code></li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <h2>Cost model</h2>
+        <p>This setup uses GitHub-hosted runners and GitHub storage only. Check your GitHub plan limits for Actions minutes, artifact retention, release asset size, and repository storage.</p>
+      </section>
+    </main>
+  </body>
+</html>

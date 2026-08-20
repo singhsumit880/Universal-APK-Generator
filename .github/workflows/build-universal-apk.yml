@@ -1,0 +1,127 @@
+name: Build Universal APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "GitHub Release tag that contains the .aab asset"
+        required: true
+        type: string
+      aab_asset_name:
+        description: "Exact .aab asset filename in the release"
+        required: true
+        type: string
+      signing_mode:
+        description: "Use debug for testing or release for production signing secrets"
+        required: true
+        default: debug
+        type: choice
+        options:
+          - debug
+          - release
+      publish_to_release:
+        description: "Upload universal.apk back to the same release"
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: universal-apk-${{ github.event.inputs.release_tag }}-${{ github.event.inputs.aab_asset_name }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Convert AAB to universal APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    env:
+      BUNDLETOOL_VERSION: "1.17.2"
+      INPUT_DIR: work/input
+      OUTPUT_DIR: work/output
+      TOOLS_DIR: work/tools
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build tools
+        run: sdkmanager "build-tools;35.0.0"
+
+      - name: Prepare directories
+        run: mkdir -p "$INPUT_DIR" "$OUTPUT_DIR" "$TOOLS_DIR"
+
+      - name: Download AAB from GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.inputs.release_tag }}
+          AAB_ASSET_NAME: ${{ github.event.inputs.aab_asset_name }}
+        run: |
+          gh release download "$RELEASE_TAG" \
+            --pattern "$AAB_ASSET_NAME" \
+            --dir "$INPUT_DIR" \
+            --clobber
+          test -f "$INPUT_DIR/$AAB_ASSET_NAME"
+
+      - name: Fetch pinned bundletool
+        run: bash scripts/fetch-bundletool.sh "$BUNDLETOOL_VERSION" "$TOOLS_DIR"
+
+      - name: Validate AAB
+        env:
+          AAB_PATH: ${{ env.INPUT_DIR }}/${{ github.event.inputs.aab_asset_name }}
+          BUNDLETOOL_JAR: ${{ env.TOOLS_DIR }}/bundletool.jar
+          MAX_AAB_SIZE_MB: "2048"
+        run: bash scripts/validate-aab.sh "$AAB_PATH" "$BUNDLETOOL_JAR" "$MAX_AAB_SIZE_MB"
+
+      - name: Generate universal APK
+        env:
+          AAB_PATH: ${{ env.INPUT_DIR }}/${{ github.event.inputs.aab_asset_name }}
+          BUNDLETOOL_JAR: ${{ env.TOOLS_DIR }}/bundletool.jar
+          OUTPUT_DIR: ${{ env.OUTPUT_DIR }}
+          SIGNING_MODE: ${{ github.event.inputs.signing_mode }}
+          APK_KEYSTORE_BASE64: ${{ secrets.APK_KEYSTORE_BASE64 }}
+          APK_KEY_ALIAS: ${{ secrets.APK_KEY_ALIAS }}
+          APK_KEYSTORE_PASSWORD: ${{ secrets.APK_KEYSTORE_PASSWORD }}
+          APK_KEY_PASSWORD: ${{ secrets.APK_KEY_PASSWORD }}
+        run: bash scripts/generate-universal-apk.sh
+
+      - name: Verify universal APK
+        env:
+          APK_PATH: ${{ env.OUTPUT_DIR }}/universal.apk
+          AAB_PATH: ${{ env.INPUT_DIR }}/${{ github.event.inputs.aab_asset_name }}
+          BUNDLETOOL_JAR: ${{ env.TOOLS_DIR }}/bundletool.jar
+        run: bash scripts/verify-universal-apk.sh "$APK_PATH" "$AAB_PATH" "$BUNDLETOOL_JAR"
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: universal-apk
+          path: |
+            ${{ env.OUTPUT_DIR }}/universal.apk
+            ${{ env.OUTPUT_DIR }}/checksums.txt
+            ${{ env.OUTPUT_DIR }}/metadata.txt
+          retention-days: 7
+
+      - name: Publish APK to GitHub Release
+        if: ${{ github.event.inputs.publish_to_release == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.inputs.release_tag }}
+        run: |
+          gh release upload "$RELEASE_TAG" \
+            "$OUTPUT_DIR/universal.apk" \
+            "$OUTPUT_DIR/checksums.txt" \
+            "$OUTPUT_DIR/metadata.txt" \
+            --clobber
