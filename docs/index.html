@@ -3,26 +3,36 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>AAB to Universal APK</title>
+    <title>Universal APK Generator</title>
     <style>
       :root {
         color-scheme: light dark;
-        --bg: #f7f8fa;
-        --text: #171b22;
-        --muted: #5f6875;
-        --line: #d9dee7;
-        --panel: #ffffff;
+        --bg: #f4f6f8;
+        --surface: #ffffff;
+        --surface-2: #eef2f6;
+        --text: #17202a;
+        --muted: #667384;
+        --line: #d7dde5;
         --accent: #0969da;
+        --accent-strong: #0757b8;
+        --success: #1f883d;
+        --warning: #b54708;
+        --shadow: 0 18px 48px rgba(18, 31, 46, 0.08);
       }
 
       @media (prefers-color-scheme: dark) {
         :root {
           --bg: #0d1117;
+          --surface: #161b22;
+          --surface-2: #21262d;
           --text: #f0f3f6;
-          --muted: #9aa4b2;
+          --muted: #9aa7b7;
           --line: #30363d;
-          --panel: #161b22;
           --accent: #58a6ff;
+          --accent-strong: #79b8ff;
+          --success: #56d364;
+          --warning: #ffa657;
+          --shadow: 0 18px 48px rgba(0, 0, 0, 0.25);
         }
       }
 
@@ -38,108 +48,407 @@
         line-height: 1.5;
       }
 
+      a {
+        color: inherit;
+      }
+
       main {
-        width: min(920px, calc(100% - 32px));
+        width: min(1120px, calc(100% - 32px));
         margin: 0 auto;
-        padding: 56px 0;
+        padding: 32px 0 56px;
+      }
+
+      header {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+        gap: 28px;
+        align-items: stretch;
+        min-height: 420px;
+      }
+
+      .intro {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 36px 0;
+      }
+
+      .eyebrow {
+        margin: 0 0 14px;
+        color: var(--success);
+        font-size: 13px;
+        font-weight: 750;
+        letter-spacing: 0;
+        text-transform: uppercase;
       }
 
       h1 {
-        margin: 0 0 12px;
-        font-size: clamp(32px, 7vw, 56px);
-        line-height: 1.05;
+        margin: 0 0 16px;
+        max-width: 720px;
+        font-size: clamp(34px, 7vw, 64px);
+        line-height: 1.02;
         letter-spacing: 0;
       }
 
       h2 {
-        margin: 0 0 12px;
+        margin: 0;
         font-size: 22px;
         letter-spacing: 0;
       }
 
+      h3 {
+        margin: 0 0 8px;
+        font-size: 15px;
+        letter-spacing: 0;
+      }
+
       p {
-        margin: 0 0 16px;
+        margin: 0;
         color: var(--muted);
       }
 
-      section {
-        padding: 28px 0;
-        border-top: 1px solid var(--line);
+      .lead {
+        max-width: 680px;
+        font-size: 18px;
       }
 
-      ol,
-      ul {
-        padding-left: 24px;
-      }
-
-      li {
-        margin: 8px 0;
-      }
-
-      code {
-        padding: 2px 5px;
-        border-radius: 5px;
-        background: color-mix(in srgb, var(--panel), var(--line) 45%);
-      }
-
-      .panel {
-        margin-top: 22px;
-        padding: 18px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: var(--panel);
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 28px;
       }
 
       .button {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        min-height: 40px;
-        padding: 0 14px;
+        min-height: 44px;
+        padding: 0 16px;
+        border: 1px solid transparent;
         border-radius: 6px;
         background: var(--accent);
-        color: white;
+        color: #ffffff;
         text-decoration: none;
-        font-weight: 650;
+        font-weight: 700;
+      }
+
+      .button:hover {
+        background: var(--accent-strong);
+      }
+
+      .button.secondary {
+        border-color: var(--line);
+        background: var(--surface);
+        color: var(--text);
+      }
+
+      .button.secondary:hover {
+        background: var(--surface-2);
+      }
+
+      .run-panel {
+        align-self: center;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .run-panel-header {
+        padding: 20px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .status-list {
+        display: grid;
+        gap: 0;
+      }
+
+      .status-row {
+        display: grid;
+        grid-template-columns: 28px 1fr;
+        gap: 12px;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .status-row:last-child {
+        border-bottom: 0;
+      }
+
+      .dot {
+        display: inline-grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--success), transparent 84%);
+        color: var(--success);
+        font-size: 14px;
+        font-weight: 800;
+      }
+
+      .status-row p {
+        margin-top: 2px;
+        font-size: 14px;
+      }
+
+      section {
+        padding: 34px 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .section-head {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 18px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .card {
+        min-height: 150px;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+      }
+
+      .step-number {
+        display: inline-grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        margin-bottom: 18px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        color: var(--accent);
+        font-weight: 800;
+      }
+
+      code {
+        padding: 2px 6px;
+        border-radius: 5px;
+        background: var(--surface-2);
+        color: var(--text);
+        font-size: 0.95em;
+      }
+
+      .inputs {
+        display: grid;
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      .input-row {
+        display: grid;
+        grid-template-columns: 190px 1fr;
+        gap: 12px;
+        align-items: center;
+        padding: 12px 14px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+      }
+
+      .input-row span {
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .callout {
+        display: grid;
+        grid-template-columns: 32px 1fr;
+        gap: 12px;
+        padding: 16px;
+        border: 1px solid color-mix(in srgb, var(--warning), var(--line) 58%);
+        border-radius: 8px;
+        background: color-mix(in srgb, var(--warning), transparent 92%);
+      }
+
+      .callout strong {
+        display: block;
+        margin-bottom: 2px;
+      }
+
+      .callout-icon {
+        display: inline-grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--warning), transparent 82%);
+        color: var(--warning);
+        font-weight: 900;
+      }
+
+      footer {
+        padding-top: 24px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      @media (max-width: 860px) {
+        header,
+        .grid {
+          grid-template-columns: 1fr;
+        }
+
+        header {
+          min-height: auto;
+        }
+
+        .intro {
+          padding-bottom: 8px;
+        }
+
+        .input-row {
+          grid-template-columns: 1fr;
+        }
       }
     </style>
   </head>
   <body>
     <main>
       <header>
-        <h1>AAB to Universal APK</h1>
-        <p>Generate a universal APK from a signed Android App Bundle using GitHub Actions, GitHub Releases, and no paid external services.</p>
+        <div class="intro">
+          <p class="eyebrow">GitHub-only converter</p>
+          <h1>Universal APK Generator</h1>
+          <p class="lead">Upload a signed <code>.aab</code> to a GitHub Release, run the workflow, and download the generated <code>universal.apk</code> after validation passes.</p>
+          <div class="actions">
+            <a class="button" href="https://github.com/singhsumit880/Universal-APK-Generator/releases/new">Create release</a>
+            <a class="button secondary" href="https://github.com/singhsumit880/Universal-APK-Generator/actions/workflows/build-universal-apk.yml">Run workflow</a>
+          </div>
+        </div>
+
+        <aside class="run-panel" aria-label="Conversion flow">
+          <div class="run-panel-header">
+            <h2>AAB to APK Flow</h2>
+            <p>No paid backend, storage, or database required.</p>
+          </div>
+          <div class="status-list">
+            <div class="status-row">
+              <span class="dot">1</span>
+              <div>
+                <h3>Upload release asset</h3>
+                <p>Add your signed <code>.aab</code> to a GitHub Release.</p>
+              </div>
+            </div>
+            <div class="status-row">
+              <span class="dot">2</span>
+              <div>
+                <h3>Run GitHub Action</h3>
+                <p>Use the release tag and exact AAB filename.</p>
+              </div>
+            </div>
+            <div class="status-row">
+              <span class="dot">3</span>
+              <div>
+                <h3>Download output</h3>
+                <p>Get <code>universal.apk</code>, not the source zip.</p>
+              </div>
+            </div>
+          </div>
+        </aside>
       </header>
 
       <section>
-        <h2>How to run a conversion</h2>
-        <ol>
-          <li>Create a GitHub Release tag such as <code>job-001</code>.</li>
-          <li>Upload your <code>.aab</code> as a release asset.</li>
-          <li>Open Actions and run <code>Build Universal APK</code>.</li>
-          <li>Enter the release tag and exact AAB filename.</li>
-          <li>Download <code>universal.apk</code> from the workflow artifact or release asset.</li>
-        </ol>
-      </section>
-
-      <section>
-        <h2>Signing</h2>
-        <p>Debug signing works for testing. Production signing requires adding the keystore secrets documented in the repository README.</p>
-        <div class="panel">
-          <p><strong>Required production secrets:</strong></p>
-          <ul>
-            <li><code>APK_KEYSTORE_BASE64</code></li>
-            <li><code>APK_KEY_ALIAS</code></li>
-            <li><code>APK_KEYSTORE_PASSWORD</code></li>
-            <li><code>APK_KEY_PASSWORD</code></li>
-          </ul>
+        <div class="section-head">
+          <div>
+            <h2>Run Checklist</h2>
+            <p>Use these exact values for your current test release.</p>
+          </div>
+        </div>
+        <div class="inputs">
+          <div class="input-row">
+            <span>Release tag</span>
+            <code>test01</code>
+          </div>
+          <div class="input-row">
+            <span>AAB asset name</span>
+            <code>app-vyapar-release.aab</code>
+          </div>
+          <div class="input-row">
+            <span>Signing mode</span>
+            <code>debug</code>
+          </div>
+          <div class="input-row">
+            <span>Upload to release</span>
+            <code>checked</code>
+          </div>
         </div>
       </section>
 
       <section>
-        <h2>Cost model</h2>
-        <p>This setup uses GitHub-hosted runners and GitHub storage only. Check your GitHub plan limits for Actions minutes, artifact retention, release asset size, and repository storage.</p>
+        <div class="section-head">
+          <div>
+            <h2>Steps</h2>
+            <p>The workflow form cannot upload files directly, so the release asset is the input file.</p>
+          </div>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <span class="step-number">1</span>
+            <h3>Create a release</h3>
+            <p>Use a tag such as <code>test01</code> and upload your signed <code>.aab</code> under Assets.</p>
+          </article>
+          <article class="card">
+            <span class="step-number">2</span>
+            <h3>Start the workflow</h3>
+            <p>Open Actions, choose <code>Build Universal APK</code>, and enter the release tag plus filename.</p>
+          </article>
+          <article class="card">
+            <span class="step-number">3</span>
+            <h3>Download the APK</h3>
+            <p>After success, download <code>universal.apk</code> from the Release or the workflow artifact.</p>
+          </article>
+        </div>
       </section>
+
+      <section>
+        <div class="callout">
+          <span class="callout-icon">!</span>
+          <div>
+            <strong>Ignore GitHub source downloads</strong>
+            <p>Do not download <code>Source code (zip)</code> or <code>Source code (tar.gz)</code>. Those files are the repository source, not your generated APK.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <div>
+            <h2>Production Signing</h2>
+            <p>Debug mode is for testing. For a production-signed APK, configure these GitHub repository secrets and select <code>release</code>.</p>
+          </div>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <h3>Keystore file</h3>
+            <p><code>APK_KEYSTORE_BASE64</code></p>
+          </article>
+          <article class="card">
+            <h3>Key identity</h3>
+            <p><code>APK_KEY_ALIAS</code></p>
+          </article>
+          <article class="card">
+            <h3>Passwords</h3>
+            <p><code>APK_KEYSTORE_PASSWORD</code> and <code>APK_KEY_PASSWORD</code></p>
+          </article>
+        </div>
+      </section>
+
+      <footer>
+        Universal APK Generator uses GitHub Actions, GitHub Releases, and GitHub Pages only.
+      </footer>
     </main>
   </body>
 </html>
