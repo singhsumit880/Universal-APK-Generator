@@ -99,6 +99,14 @@ jobs:
           APK_KEY_PASSWORD: ${{ secrets.APK_KEY_PASSWORD }}
         run: bash scripts/generate-universal-apk.sh
 
+      - name: Show checked-out converter version
+        run: |
+          git rev-parse HEAD
+          nl -ba scripts/verify-universal-apk.sh | sed -n '1,35p'
+          ls -la "$ANDROID_HOME/build-tools/35.0.0"
+          command -v apksigner || true
+          command -v aapt || true
+
       - name: Verify universal APK
         env:
           APK_PATH: ${{ env.OUTPUT_DIR }}/universal.apk
