@@ -28,7 +28,25 @@ if [[ "$SIGNING_MODE" == "release" ]]; then
     "--key-pass=pass:${APK_KEY_PASSWORD}"
   )
 else
-  echo "Using bundletool debug signing. Do not use this APK for production distribution."
+  echo "Using generated debug signing key. Do not use this APK for production distribution."
+
+  keystore_path="${RUNNER_TEMP:-/tmp}/debug.keystore"
+  keytool -genkeypair \
+    -keystore "$keystore_path" \
+    -storepass android \
+    -keypass android \
+    -alias androiddebugkey \
+    -keyalg RSA \
+    -keysize 2048 \
+    -validity 10000 \
+    -dname "CN=Android Debug,O=Android,C=US"
+
+  signing_args=(
+    "--ks=${keystore_path}"
+    "--ks-key-alias=androiddebugkey"
+    "--ks-pass=pass:android"
+    "--key-pass=pass:android"
+  )
 fi
 
 java -jar "$BUNDLETOOL_JAR" build-apks \
@@ -48,4 +66,3 @@ fi
 
 cp "${extract_dir}/universal.apk" "${OUTPUT_DIR}/universal.apk"
 sha256sum "${OUTPUT_DIR}/universal.apk" > "${OUTPUT_DIR}/checksums.txt"
-

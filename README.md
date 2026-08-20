@@ -24,7 +24,7 @@ This project uses only GitHub services:
 
 Use this for internal testing only.
 
-If no production signing secrets are configured, the workflow signs the universal APK with a generated debug keystore.
+If no production signing secrets are configured, the workflow creates a temporary debug keystore on the GitHub runner and signs the universal APK with it.
 
 ### Release signing
 
@@ -68,4 +68,3 @@ docs/
 ## Cost
 
 This is designed to run with no extra paid services. It uses GitHub-hosted runners and GitHub storage. Be aware of GitHub plan limits for Actions minutes, artifact retention, release asset size, and repository storage.
-
