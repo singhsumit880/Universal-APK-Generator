@@ -381,6 +381,141 @@
         gap: 16px;
       }
 
+      .tool-panel {
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        background: var(--bg-color-elevated);
+        padding: 40px;
+        box-shadow: 0 12px 40px #1a1a2e0d;
+      }
+
+      .tool-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+      }
+
+      .field {
+        display: grid;
+        gap: 8px;
+      }
+
+      .field.full {
+        grid-column: 1 / -1;
+      }
+
+      .field label {
+        color: var(--accent-color);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+      }
+
+      .field input,
+      .field select {
+        width: 100%;
+        min-height: 56px;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        background: var(--bg-color-alt);
+        color: var(--text-primary);
+        font: inherit;
+        padding: 0 16px;
+      }
+
+      .field input[type="file"] {
+        padding: 14px 16px;
+      }
+
+      .field input:focus,
+      .field select:focus {
+        border-color: var(--accent-color);
+        background: var(--bg-color-elevated);
+        outline: none;
+      }
+
+      .help-text {
+        color: var(--text-muted);
+        font-size: 13px;
+      }
+
+      .tool-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px;
+        margin-top: 28px;
+      }
+
+      .progress-log {
+        display: grid;
+        gap: 8px;
+        margin-top: 28px;
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        background: var(--bg-color-alt);
+        padding: 18px;
+      }
+
+      .log-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        color: var(--text-secondary);
+        font-size: 14px;
+      }
+
+      .log-row::before {
+        content: ">";
+        color: var(--accent-color);
+        font-family: var(--font-mono);
+      }
+
+      .result-box {
+        display: none;
+        margin-top: 22px;
+        border-left: 3px solid var(--success-color);
+        border-radius: 0 16px 16px 0;
+        background: #2d7a4f14;
+        padding: 20px 22px;
+      }
+
+      .result-box.is-visible {
+        display: block;
+      }
+
+      .result-box h3 {
+        margin-bottom: 8px;
+        font-size: 24px;
+      }
+
+      .result-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .small-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 38px;
+        border: 1px solid var(--border-color);
+        border-radius: 999px;
+        background: var(--bg-color-elevated);
+        color: var(--text-primary);
+        font-size: 13px;
+        font-weight: 600;
+        padding: 0 14px;
+      }
+
+      .small-link:hover {
+        border-color: var(--accent-color);
+        color: var(--accent-color);
+      }
+
       .input-card,
       .step-card,
       .secret-card,
@@ -511,6 +646,7 @@
       @media (max-width: 980px) {
         .hero-container,
         .input-board,
+        .tool-grid,
         .steps-grid,
         .secrets-grid {
           grid-template-columns: 1fr;
@@ -550,6 +686,7 @@
 
         .flow-header,
         .flow-step,
+        .tool-panel,
         .step-card,
         .notice,
         .input-card,
@@ -577,6 +714,7 @@
             <span class="available">GitHub Tool</span>
           </a>
           <div class="nav-links">
+            <a href="#generator">Generator</a>
             <a href="#inputs">Inputs</a>
             <a href="#steps">Steps</a>
             <a href="#signing">Signing</a>
@@ -597,8 +735,8 @@
                 <p>Make the conversion repeatable, visible, and hard to misuse.</p>
               </div>
               <div class="hero-actions">
-                <a class="btn btn-primary" href="https://github.com/singhsumit880/Universal-APK-Generator/releases/new">Create Release</a>
-                <a class="btn btn-secondary" href="https://github.com/singhsumit880/Universal-APK-Generator/actions/workflows/build-universal-apk.yml">Run Workflow</a>
+                <a class="btn btn-primary" href="#generator">Start From UI</a>
+                <a class="btn btn-secondary" href="https://github.com/singhsumit880/Universal-APK-Generator/actions/workflows/build-universal-apk.yml">Manual Fallback</a>
               </div>
             </div>
 
@@ -629,6 +767,64 @@
                 </div>
               </div>
             </aside>
+          </div>
+        </section>
+
+        <section id="generator" class="section">
+          <div class="container">
+            <div class="section-header">
+              <p class="section-eyebrow">In-page generator</p>
+              <h2 class="section-title">Upload, trigger, and track from this UI.</h2>
+            </div>
+            <div class="tool-panel">
+              <form id="generatorForm">
+                <div class="tool-grid">
+                  <div class="field full">
+                    <label for="token">GitHub fine-grained token</label>
+                    <input id="token" name="token" type="password" autocomplete="off" placeholder="github_pat_..." required>
+                    <p class="help-text">Needed because GitHub Pages has no backend. Scope it only to this repo with Contents read/write and Actions read/write. The token is used in memory only.</p>
+                  </div>
+
+                  <div class="field">
+                    <label for="releaseTag">Release tag</label>
+                    <input id="releaseTag" name="releaseTag" type="text" value="test01" required>
+                  </div>
+
+                  <div class="field">
+                    <label for="signingMode">Signing mode</label>
+                    <select id="signingMode" name="signingMode">
+                      <option value="debug" selected>debug</option>
+                      <option value="release">release</option>
+                    </select>
+                  </div>
+
+                  <div class="field full">
+                    <label for="aabFile">Signed AAB file</label>
+                    <input id="aabFile" name="aabFile" type="file" accept=".aab" required>
+                    <p class="help-text">The selected file is uploaded as a GitHub Release asset, then the workflow is dispatched with that filename.</p>
+                  </div>
+                </div>
+
+                <div class="tool-actions">
+                  <button class="btn btn-primary" id="startButton" type="submit">Upload & Run Workflow</button>
+                  <a class="small-link" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Create token</a>
+                  <a class="small-link" href="https://github.com/singhsumit880/Universal-APK-Generator/actions/workflows/build-universal-apk.yml" target="_blank" rel="noopener noreferrer">Open Actions</a>
+                </div>
+              </form>
+
+              <div class="progress-log" id="progressLog" aria-live="polite">
+                <div class="log-row">Ready. Choose an AAB and start the workflow.</div>
+              </div>
+
+              <div class="result-box" id="resultBox">
+                <h3>Workflow started</h3>
+                <p id="resultText">GitHub Actions is generating your universal APK.</p>
+                <div class="result-links">
+                  <a class="small-link" id="runLink" href="#" target="_blank" rel="noopener noreferrer">Open workflow run</a>
+                  <a class="small-link" id="releaseLink" href="#" target="_blank" rel="noopener noreferrer">Open release</a>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -732,5 +928,203 @@
         </div>
       </footer>
     </div>
+    <script>
+      const owner = "singhsumit880";
+      const repo = "Universal-APK-Generator";
+      const workflowFile = "build-universal-apk.yml";
+      const apiBase = `https://api.github.com/repos/${owner}/${repo}`;
+      const releasePageBase = `https://github.com/${owner}/${repo}/releases/tag`;
+      const actionsPage = `https://github.com/${owner}/${repo}/actions/workflows/${workflowFile}`;
+
+      const form = document.getElementById("generatorForm");
+      const log = document.getElementById("progressLog");
+      const resultBox = document.getElementById("resultBox");
+      const resultText = document.getElementById("resultText");
+      const runLink = document.getElementById("runLink");
+      const releaseLink = document.getElementById("releaseLink");
+      const startButton = document.getElementById("startButton");
+
+      function addLog(message) {
+        const row = document.createElement("div");
+        row.className = "log-row";
+        row.textContent = message;
+        log.appendChild(row);
+      }
+
+      function resetLog(message) {
+        log.innerHTML = "";
+        addLog(message);
+      }
+
+      async function githubFetch(url, token, options = {}) {
+        const response = await fetch(url, {
+          ...options,
+          headers: {
+            Accept: "application/vnd.github+json",
+            Authorization: `Bearer ${token}`,
+            "X-GitHub-Api-Version": "2022-11-28",
+            ...(options.headers || {})
+          }
+        });
+
+        if (!response.ok) {
+          let detail = "";
+          try {
+            const body = await response.json();
+            detail = body.message ? `: ${body.message}` : "";
+          } catch {
+            detail = response.statusText ? `: ${response.statusText}` : "";
+          }
+          throw new Error(`GitHub API failed (${response.status})${detail}`);
+        }
+
+        if (response.status === 204) {
+          return null;
+        }
+
+        return response.json();
+      }
+
+      async function getOrCreateRelease(tag, token) {
+        try {
+          addLog(`Checking release ${tag}.`);
+          return await githubFetch(`${apiBase}/releases/tags/${encodeURIComponent(tag)}`, token);
+        } catch (error) {
+          addLog(`Creating release ${tag}.`);
+          return githubFetch(`${apiBase}/releases`, token, {
+            method: "POST",
+            body: JSON.stringify({
+              tag_name: tag,
+              name: tag,
+              body: "AAB to universal APK conversion job",
+              draft: false,
+              prerelease: false
+            })
+          });
+        }
+      }
+
+      async function deleteExistingAsset(release, fileName, token) {
+        const assets = await githubFetch(release.assets_url, token);
+        const existing = assets.find((asset) => asset.name === fileName);
+        if (!existing) {
+          return;
+        }
+
+        addLog(`Removing existing asset ${fileName}.`);
+        await githubFetch(`${apiBase}/releases/assets/${existing.id}`, token, { method: "DELETE" });
+      }
+
+      async function uploadAsset(release, file, token) {
+        const uploadUrl = release.upload_url.replace("{?name,label}", `?name=${encodeURIComponent(file.name)}`);
+        addLog(`Uploading ${file.name} (${Math.round(file.size / 1024 / 1024)} MB).`);
+
+        const response = await fetch(uploadUrl, {
+          method: "POST",
+          headers: {
+            Accept: "application/vnd.github+json",
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/octet-stream",
+            "X-GitHub-Api-Version": "2022-11-28"
+          },
+          body: file
+        });
+
+        if (!response.ok) {
+          let detail = "";
+          try {
+            const body = await response.json();
+            detail = body.message ? `: ${body.message}` : "";
+          } catch {
+            detail = response.statusText ? `: ${response.statusText}` : "";
+          }
+          throw new Error(`Upload failed (${response.status})${detail}`);
+        }
+
+        return response.json();
+      }
+
+      async function dispatchWorkflow(tag, fileName, signingMode, token) {
+        addLog("Starting GitHub Actions workflow.");
+        await githubFetch(`${apiBase}/actions/workflows/${workflowFile}/dispatches`, token, {
+          method: "POST",
+          body: JSON.stringify({
+            ref: "main",
+            inputs: {
+              release_tag: tag,
+              aab_asset_name: fileName,
+              signing_mode: signingMode,
+              publish_to_release: "true"
+            }
+          })
+        });
+      }
+
+      async function findLatestRun(token) {
+        addLog("Looking for the new workflow run.");
+        for (let attempt = 0; attempt < 10; attempt += 1) {
+          await new Promise((resolve) => setTimeout(resolve, 3000));
+          const runs = await githubFetch(`${apiBase}/actions/workflows/${workflowFile}/runs?branch=main&per_page=5`, token);
+          const run = runs.workflow_runs && runs.workflow_runs[0];
+          if (run) {
+            return run;
+          }
+        }
+        return null;
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        resultBox.classList.remove("is-visible");
+        resetLog("Starting from UI.");
+
+        const token = document.getElementById("token").value.trim();
+        const tag = document.getElementById("releaseTag").value.trim();
+        const signingMode = document.getElementById("signingMode").value;
+        const file = document.getElementById("aabFile").files[0];
+
+        if (!token || !tag || !file) {
+          addLog("Token, release tag, and AAB file are required.");
+          return;
+        }
+
+        if (!file.name.toLowerCase().endsWith(".aab")) {
+          addLog("Please choose a file ending in .aab.");
+          return;
+        }
+
+        startButton.disabled = true;
+        startButton.textContent = "Working...";
+
+        try {
+          const release = await getOrCreateRelease(tag, token);
+          await deleteExistingAsset(release, file.name, token);
+          await uploadAsset(release, file, token);
+          await dispatchWorkflow(tag, file.name, signingMode, token);
+          const run = await findLatestRun(token);
+
+          const releaseUrl = `${releasePageBase}/${encodeURIComponent(tag)}`;
+          releaseLink.href = releaseUrl;
+
+          if (run) {
+            runLink.href = run.html_url;
+            resultText.textContent = `Workflow run #${run.run_number} started. Open it to watch progress, then download universal.apk from the release after success.`;
+            addLog(`Workflow run #${run.run_number} is visible.`);
+          } else {
+            runLink.href = actionsPage;
+            resultText.textContent = "Workflow started. GitHub has not exposed the run yet; open Actions to watch progress.";
+            addLog("Workflow started, but the run is still appearing in GitHub Actions.");
+          }
+
+          resultBox.classList.add("is-visible");
+          addLog("Done. Wait for the workflow to pass, then download universal.apk.");
+        } catch (error) {
+          addLog(error.message);
+        } finally {
+          startButton.disabled = false;
+          startButton.textContent = "Upload & Run Workflow";
+        }
+      });
+    </script>
   </body>
 </html>
